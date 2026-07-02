@@ -54,7 +54,7 @@ jobs:
           build/Release/bin/liblldb.dll
           build/Release/bin/libxml2.dll
           build/Release/bin/lldb-dap.exe
-          build/Release/bin/z.dll
+          build/Release/bin/zlib1.dll
 
   macos:
     runs-on: macos-latest
