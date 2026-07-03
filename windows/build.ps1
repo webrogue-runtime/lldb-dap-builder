@@ -30,7 +30,9 @@ cmake `
     -DLLVM_COMMON_CMAKE_UTILS="C:/vcpkg/scripts/buildsystems" `
     -DVCPKG_TARGET_TRIPLET="$VCPKGTriplet" `
     -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
-    -DLLVM_NATIVE_TOOL_DIR="$PWD/build_host/Release/bin" `
+    -DLLVM_NATIVE_TOOL_DIR="$($PWD.Path)/build_host/Release/bin" `
+    -DLLVM_TABLEGEN="$($PWD.Path)/build_host/Release/bin/llvm-tblgen.exe" `
+    -DCLANG_TABLEGEN="$($PWD.Path)/build_host/Release/bin/clang-tblgen.exe" `
     -DLLVM_ENABLE_PROJECTS="lldb;clang" `
     -DBUILD_SHARED_LIBS=OFF `
     -DLLVM_ENABLE_LIBXML2=ON `
