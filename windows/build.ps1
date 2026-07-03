@@ -14,7 +14,7 @@ cmake `
     -DLLVM_ENABLE_PROJECTS="lldb;clang" `
     -DLLVM_TARGETS_TO_BUILD=WebAssembly
 
-cmake --build build_host --target llvm-min-tblgen llvm-tblgen clang-tblgen --config Release
+cmake --build build_host --target llvm-min-tblgen llvm-tblgen clang-tblgen lldb-tblgen --config Release
 
 
 # $env:VCPKG_DEFAULT_TRIPLET = "arm64-windows"
@@ -32,6 +32,7 @@ cmake `
     -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
     -DLLVM_NATIVE_TOOL_DIR="$($PWD.Path)/build_host/Release/bin" `
     -DLLVM_TABLEGEN="$($PWD.Path)/build_host/Release/bin/llvm-tblgen.exe" `
+    -DLLDB_TABLEGEN_EXE="$($PWD.Path)/build_host/Release/bin/lldb-tblgen.exe" `
     -DCLANG_TABLEGEN="$($PWD.Path)/build_host/Release/bin/clang-tblgen.exe" `
     -DLLVM_ENABLE_PROJECTS="lldb;clang" `
     -DBUILD_SHARED_LIBS=OFF `
