@@ -50,7 +50,7 @@ jobs:
         set VCPKG_ROOT=%VCPKG_INSTALLATION_ROOT%
         set PATH=%VCPKG_ROOT%;%PATH%
         where vcpkg
-        powershell.exe windows/build.ps1 -VCPKGTriplet ${{ matrix.vcpkg_triplet }}-windows -CmakeArch ${{ matrix.arch }}
+        powershell.exe windows/build.ps1 -VCPKGTriplet ${{ matrix.arch }}-windows -CmakeArch ${{ matrix.arch }}
 
     - uses: actions/upload-artifact@v4
       with:
