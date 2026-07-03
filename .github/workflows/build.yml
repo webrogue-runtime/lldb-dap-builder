@@ -35,10 +35,13 @@ jobs:
     strategy:
       matrix:
         include:
-        - runner: windows-2025-vs2026
-          arch: x64
+        # Runners here are swapped intentionally to ensure that crosscompilation works
         - runner: windows-11-arm
+          arch: x64
+          cmake_arch: x64
+        - runner: windows-2025-vs2026
           arch: arm64
+          cmake_arch: ARM64
 
     steps:
     - uses: actions/checkout@v7
@@ -47,7 +50,7 @@ jobs:
         git submodule update --init --single-branch --depth=1
 
     - name: Build
-      shell: cmd 
+      shell: cmd
       run: |
         for /f "usebackq tokens=*" %%i in (`vswhere -latest -find Common7\Tools\VsDevCmd.bat`) do (
           call "%%i"
@@ -55,7 +58,7 @@ jobs:
         set VCPKG_ROOT=%VCPKG_INSTALLATION_ROOT%
         set PATH=%VCPKG_ROOT%;%PATH%
         where vcpkg
-        powershell.exe windows/build.ps1 -VCPKGTriplet ${{ matrix.arch }}-windows -CmakeArch ${{ matrix.arch }}
+        powershell.exe windows/build.ps1 -VCPKGTriplet ${{ matrix.arch }}-windows -CmakeArch ${{ matrix.cmake_arch }}
 
     - uses: actions/upload-artifact@v4
       with:

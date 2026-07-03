@@ -6,17 +6,31 @@ Param(
 $ErrorActionPreference = "Stop"
 
 $env:PATH = "$env:VCPKG_ROOT;$env:PATH"
-$manifestDir = (Resolve-Path "$PSScriptRoot\..").Path
+
+cmake `
+    -B build_host `
+    -S llvm-project/llvm `
+    -DCMAKE_BUILD_TYPE=Release `
+    -DLLVM_ENABLE_PROJECTS="lldb;clang" `
+    -DLLVM_TARGETS_TO_BUILD=WebAssembly
+
+cmake --build build_host --target llvm-min-tblgen llvm-tblgen clang-tblgen --config Release
+
 
 # $env:VCPKG_DEFAULT_TRIPLET = "arm64-windows"
 # $env:VCPKG_DEFAULT_HOST_TRIPLET = "x64-windows"
 
+cp vcpkg.json llvm-project/llvm/vcpkg.json
+cp vcpkg-configuration.json llvm-project/llvm/vcpkg-configuration.json
+
 cmake `
     -B build `
     -S llvm-project/llvm `
-    -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
-    -DVCPKG_MANIFEST_DIR="$manifestDir" `
+    -A $CmakeArch `
+    -DLLVM_COMMON_CMAKE_UTILS="C:/vcpkg/scripts/buildsystems" `
     -DVCPKG_TARGET_TRIPLET="$VCPKGTriplet" `
+    -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+    -DLLVM_NATIVE_TOOL_DIR="$PWD/build_host/Release/bin" `
     -DLLVM_ENABLE_PROJECTS="lldb;clang" `
     -DBUILD_SHARED_LIBS=OFF `
     -DLLVM_ENABLE_LIBXML2=ON `

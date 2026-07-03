@@ -1,5 +1,6 @@
 /.vscode
 /build
+/build_host
 /.cache
 /lldb-dap-linux-x86_64
 /lldb-dap-linux-x86_64.tar.gz
