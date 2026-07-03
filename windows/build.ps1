@@ -1,18 +1,26 @@
+Param(
+    [string]$VCPKGTriplet,
+    [string]$CmakeArch
+)
+
 $ErrorActionPreference = "Stop"
 
 $env:PATH = "$env:VCPKG_ROOT;$env:PATH"
 $manifestDir = (Resolve-Path "$PSScriptRoot\..").Path
 
+# $env:VCPKG_DEFAULT_TRIPLET = "arm64-windows"
+# $env:VCPKG_DEFAULT_HOST_TRIPLET = "x64-windows"
+
 cmake `
     -B build `
     -S llvm-project/llvm `
-    -A x64 `
     -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
-    -DVCPKG_TARGET_TRIPLET=x64-windows `
     -DVCPKG_MANIFEST_DIR="$manifestDir" `
+    -DVCPKG_TARGET_TRIPLET="$VCPKGTriplet" `
     -DLLVM_ENABLE_PROJECTS="lldb;clang" `
     -DBUILD_SHARED_LIBS=OFF `
     -DLLVM_ENABLE_LIBXML2=ON `
+    -DLibXml2_FIND_VERSION_COMPLETE=OFF `
     -DLLVM_ENABLE_ZLIB=OFF `
     -DLLVM_ENABLE_ZSTD=OFF `
     -DLLVM_TARGETS_TO_BUILD=WebAssembly `
@@ -37,7 +45,7 @@ if(!($LastExitCode -eq 0)) {
     exit $LastExitCode
 }
 
-cmake --build build --target lldb-server --config Release --parallel
+cmake --build build --target lldb --config Release --parallel
 if(!($LastExitCode -eq 0)) {
     exit $LastExitCode
 }

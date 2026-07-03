@@ -26,6 +26,14 @@ jobs:
         path: lldb-dap-linux-x86_64.tar.gz
   
   windows:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+        - runner: windows-latest
+          arch: x64
+        - runner: windows-latest
+          arch: arm64
     runs-on: windows-latest
 
     steps:
@@ -43,11 +51,11 @@ jobs:
         set VCPKG_ROOT=%VCPKG_INSTALLATION_ROOT%
         set PATH=%VCPKG_ROOT%;%PATH%
         where vcpkg
-        powershell.exe windows/build.ps1
+        powershell.exe windows/build.ps1 -VCPKGTriplet ${{ matrix.vcpkg_triplet }}-windows -CmakeArch ${{ matrix.arch }}
 
     - uses: actions/upload-artifact@v4
       with:
-        name: lldb-dap-windows-x86_64-raw
+        name: lldb-dap-windows-${{ matrix.arch }}-raw
         if-no-files-found: error
         path: |
           build/Release/bin/iconv-2.dll
@@ -59,7 +67,6 @@ jobs:
   macos:
     runs-on: macos-latest
     strategy:
-      fail-fast: false
       matrix:
         include:
           - arch: x86_64
@@ -102,9 +109,15 @@ jobs:
         name: lldb-dap-windows-x86_64-raw
         path: lldb-dap-windows-x86_64/bin
 
-    - name: Repack Windows archive
+    - uses: actions/download-artifact@v4
+      with: 
+        name: lldb-dap-windows-arm64-raw
+        path: lldb-dap-windows-arm64/bin
+
+    - name: Repack Windows archives
       run: |
         zip -r lldb-dap-windows-x86_64.zip lldb-dap-windows-x86_64
+        zip -r lldb-dap-windows-arm64.zip lldb-dap-windows-arm64
 
     - uses: actions/download-artifact@v4
       with: 
@@ -126,6 +139,7 @@ jobs:
         artifacts: |
           lldb-dap-linux-x86_64.tar.gz
           lldb-dap-windows-x86_64.zip
+          lldb-dap-windows-arm64.zip
           lldb-dap-macos-x86_64.tar.gz
           lldb-dap-macos-arm64.tar.gz
         name: Continuous build
