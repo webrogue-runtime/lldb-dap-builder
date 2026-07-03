@@ -34,7 +34,6 @@ jobs:
           arch: x64
         - runner: windows-latest
           arch: arm64
-    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
