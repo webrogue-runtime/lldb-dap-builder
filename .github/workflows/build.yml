@@ -13,63 +13,65 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Submodules
-      run: |
-        git submodule update --init --single-branch --depth=1
-    
-    - name: Build
-      run: |
-        sh linux/build.sh
+      - name: Submodules
+        run: |
+          git submodule update --init --single-branch --depth=1
 
-    - uses: actions/upload-artifact@v4
-      with:
-        name: lldb-dap-linux-x86_64
-        retention-days: 1
-        if-no-files-found: error
-        path: lldb-dap-linux-x86_64.tar.gz
-  
+      - name: Build
+        run: |
+          sh linux/build.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lldb-dap-linux-x86_64
+          retention-days: 1
+          if-no-files-found: error
+          path: lldb-dap-linux-x86_64.tar.gz
+
   windows:
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
         include:
-        # Runners here are swapped intentionally to ensure that crosscompilation works
-        - runner: windows-11-arm
-          arch: x64
-          cmake_arch: x64
-        - runner: windows-2025-vs2026
-          arch: arm64
-          cmake_arch: ARM64
+          # Runners here are swapped intentionally to ensure that crosscompilation works
+          - runner: windows-11-arm
+            vcpkg_arch: x64
+            artifact_arch: x64
+            cmake_arch: x64
+          - runner: windows-2025-vs2026
+            vcpkg_arch: arm64
+            artifact_arch: arm64
+            cmake_arch: ARM64
 
     steps:
-    - uses: actions/checkout@v7
-    - name: Submodules
-      run: |
-        git submodule update --init --single-branch --depth=1
+      - uses: actions/checkout@v7
+      - name: Submodules
+        run: |
+          git submodule update --init --single-branch --depth=1
 
-    - name: Build
-      shell: cmd
-      run: |
-        for /f "usebackq tokens=*" %%i in (`vswhere -latest -find Common7\Tools\VsDevCmd.bat`) do (
-          call "%%i"
-        )
-        set VCPKG_ROOT=%VCPKG_INSTALLATION_ROOT%
-        set PATH=%VCPKG_ROOT%;%PATH%
-        where vcpkg
-        powershell.exe windows/build.ps1 -VCPKGTriplet ${{ matrix.arch }}-windows -CmakeArch ${{ matrix.cmake_arch }}
+      - name: Build
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`vswhere -latest -find Common7\Tools\VsDevCmd.bat`) do (
+            call "%%i"
+          )
+          set VCPKG_ROOT=%VCPKG_INSTALLATION_ROOT%
+          set PATH=%VCPKG_ROOT%;%PATH%
+          where vcpkg
+          powershell.exe windows/build.ps1 -VCPKGTriplet ${{ matrix.vcpkg_arch }}-windows -CmakeArch ${{ matrix.cmake_arch }}
 
-    - uses: actions/upload-artifact@v4
-      with:
-        name: lldb-dap-windows-${{ matrix.arch }}-raw
-        if-no-files-found: error
-        path: |
-          build/Release/bin/iconv-2.dll
-          build/Release/bin/liblldb.dll
-          build/Release/bin/libxml2.dll
-          build/Release/bin/lldb-dap.exe
-          build/Release/bin/zlib1.dll
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lldb-dap-windows-${{ matrix.artifact_arch }}-raw
+          if-no-files-found: error
+          path: |
+            build/Release/bin/iconv-2.dll
+            build/Release/bin/liblldb.dll
+            build/Release/bin/libxml2.dll
+            build/Release/bin/lldb-dap.exe
+            build/Release/bin/zlib1.dll
 
   macos:
     runs-on: macos-latest
@@ -80,22 +82,22 @@ jobs:
           - arch: arm64
 
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Submodules
-      run: |
-        git submodule update --init --single-branch --depth=1
+      - name: Submodules
+        run: |
+          git submodule update --init --single-branch --depth=1
 
-    - name: Build
-      run: |
-        sh macos/build.sh ${{ matrix.arch }}
+      - name: Build
+        run: |
+          sh macos/build.sh ${{ matrix.arch }}
 
-    - uses: actions/upload-artifact@v4
-      with:
-        name: lldb-dap-macos-${{ matrix.arch }}
-        retention-days: 1
-        if-no-files-found: error
-        path: lldb-dap-macos-${{ matrix.arch }}.tar.gz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lldb-dap-macos-${{ matrix.arch }}
+          retention-days: 1
+          if-no-files-found: error
+          path: lldb-dap-macos-${{ matrix.arch }}.tar.gz
 
   release:
     needs: [linux, windows, macos]
@@ -104,53 +106,53 @@ jobs:
       contents: write
 
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - uses: actions/download-artifact@v4
-      with: 
-        name: lldb-dap-linux-x86_64
-        path: .
+      - uses: actions/download-artifact@v8
+        with:
+          name: lldb-dap-linux-x86_64
+          path: .
 
-    - uses: actions/download-artifact@v4
-      with: 
-        name: lldb-dap-windows-x86_64-raw
-        path: lldb-dap-windows-x86_64/bin
+      - uses: actions/download-artifact@v8
+        with:
+          name: lldb-dap-windows-x86_64-raw
+          path: lldb-dap-windows-x86_64/bin
 
-    - uses: actions/download-artifact@v4
-      with: 
-        name: lldb-dap-windows-arm64-raw
-        path: lldb-dap-windows-arm64/bin
+      - uses: actions/download-artifact@v8
+        with:
+          name: lldb-dap-windows-arm64-raw
+          path: lldb-dap-windows-arm64/bin
 
-    - name: Repack Windows archives
-      run: |
-        zip -r lldb-dap-windows-x86_64.zip lldb-dap-windows-x86_64
-        zip -r lldb-dap-windows-arm64.zip lldb-dap-windows-arm64
+      - name: Repack Windows archives
+        run: |
+          zip -r lldb-dap-windows-x86_64.zip lldb-dap-windows-x86_64
+          zip -r lldb-dap-windows-arm64.zip lldb-dap-windows-arm64
 
-    - uses: actions/download-artifact@v4
-      with: 
-        name: lldb-dap-macos-x86_64
-        path: .
+      - uses: actions/download-artifact@v8
+        with:
+          name: lldb-dap-macos-x86_64
+          path: .
 
-    - uses: actions/download-artifact@v4
-      with: 
-        name: lldb-dap-macos-arm64
-        path: .
-  
-    - name: Update tag
-      run: |
-        git tag -f latest
-        git push --force origin latest
+      - uses: actions/download-artifact@v8
+        with:
+          name: lldb-dap-macos-arm64
+          path: .
 
-    - uses: ncipollo/release-action@v1
-      with:
-        artifacts: |
-          lldb-dap-linux-x86_64.tar.gz
-          lldb-dap-windows-x86_64.zip
-          lldb-dap-windows-arm64.zip
-          lldb-dap-macos-x86_64.tar.gz
-          lldb-dap-macos-arm64.tar.gz
-        name: Continuous build
-        allowUpdates: true
-        tag: latest
-        commit: ${{ github.ref }}
-        makeLatest: true
+      - name: Update tag
+        run: |
+          git tag -f latest
+          git push --force origin latest
+
+      - uses: ncipollo/release-action@v1
+        with:
+          artifacts: |
+            lldb-dap-linux-x86_64.tar.gz
+            lldb-dap-windows-x86_64.zip
+            lldb-dap-windows-arm64.zip
+            lldb-dap-macos-x86_64.tar.gz
+            lldb-dap-macos-arm64.tar.gz
+          name: Continuous build
+          allowUpdates: true
+          tag: latest
+          commit: ${{ github.ref }}
+          makeLatest: true
