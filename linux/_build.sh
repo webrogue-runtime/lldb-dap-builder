@@ -4,6 +4,7 @@ cd ..
 
 cmake -B build -S llvm-project/llvm \
     -DLLVM_ENABLE_PROJECTS="lldb;clang" \
+    -DCLANG_ENABLE_CIR=OFF \
     -DBUILD_SHARED_LIBS=OFF \
     -DLLVM_ENABLE_LIBXML2=ON \
     -DLLVM_ENABLE_ZLIB=OFF \
