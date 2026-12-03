@@ -43,6 +43,7 @@ $CmakeArgs = @(
     "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
     "-DLLVM_ENABLE_PROJECTS=lldb;clang"
     "-DCLANG_ENABLE_CIR=OFF"
+    "-DLLVM_ENABLE_DIA_SDK=OFF"
     "-DBUILD_SHARED_LIBS=OFF"
     "-DLLVM_ENABLE_LIBXML2=ON"
     "-DLibXml2_FIND_VERSION_COMPLETE=OFF"
